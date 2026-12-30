@@ -127,7 +127,7 @@ async function createCompany(input, audit = {}) {
         companyCode,
         input.companyName.trim(),
         verificationCode,
-        null,
+        String(input.logoUrl || "").trim() || null,
         normalizedEmail,
         input.phoneNumber.trim(),
         input.address.trim(),

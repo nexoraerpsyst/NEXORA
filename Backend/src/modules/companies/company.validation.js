@@ -90,6 +90,9 @@ function validateCreateCompany(body) {
     }
   }
 
+  const logoUrlError = validateCompanyLogoUrl(body.logoUrl);
+  if (logoUrlError) return logoUrlError;
+
   const optionalDates = [
     ["subscriptionStartDate", "Subscription start date"],
     ["subscriptionExpiryDate", "Subscription expiry date"],
@@ -193,19 +196,8 @@ function validateUpdateCompany(body) {
       return "TIN number must be 100 characters or fewer";
     }
   }
-  if (body.logoUrl !== undefined && body.logoUrl !== null && body.logoUrl !== "") {
-    if (typeof body.logoUrl !== "string" || body.logoUrl.trim().length > 2048) {
-      return "Company logo URL must be 2048 characters or fewer";
-    }
-    try {
-      const logoUrl = new URL(body.logoUrl.trim());
-      if (!["http:", "https:"].includes(logoUrl.protocol)) {
-        return "Company logo URL must use HTTP or HTTPS";
-      }
-    } catch {
-      return "Company logo URL must be a valid HTTP or HTTPS URL";
-    }
-  }
+  const logoUrlError = validateCompanyLogoUrl(body.logoUrl);
+  if (logoUrlError) return logoUrlError;
 
   for (const [field, label] of [
     ["subscriptionStartDate", "Subscription start date"],
@@ -244,6 +236,22 @@ function validateUpdateCompany(body) {
   ];
   if (!subscriptionStatuses.includes(body.subscriptionStatus)) {
     return "Subscription status is invalid";
+  }
+  return null;
+}
+
+function validateCompanyLogoUrl(value) {
+  if (value === undefined || value === null || value === "") return null;
+  if (typeof value !== "string" || value.trim().length > 2048) {
+    return "Company logo URL must be 2048 characters or fewer";
+  }
+  try {
+    const logoUrl = new URL(value.trim());
+    if (!["http:", "https:"].includes(logoUrl.protocol)) {
+      return "Company logo URL must use HTTP or HTTPS";
+    }
+  } catch {
+    return "Company logo URL must be a valid HTTP or HTTPS URL";
   }
   return null;
 }

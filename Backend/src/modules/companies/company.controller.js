@@ -1,5 +1,8 @@
 const companyService = require("./company.service");
 const {
+  createCompanyLogoUploadSignature,
+} = require("../../config/cloudinary");
+const {
   validateCreateCompany,
   validateUpdateCompany,
   validateListCompaniesQuery,
@@ -28,6 +31,17 @@ function activityRequestMetadata(req) {
     ipAddress: req.ip && req.ip !== "::1" ? req.ip : null,
     userAgent: req.get("user-agent") || null,
   };
+}
+
+function getLogoUploadSignature(req, res, next) {
+  try {
+    return res.status(200).json({
+      success: true,
+      data: createCompanyLogoUploadSignature(),
+    });
+  } catch (error) {
+    return next(error);
+  }
 }
 
 async function create(req, res, next) {
@@ -297,6 +311,7 @@ async function logoutCompanyAdmin(req, res, next) {
 
 module.exports = {
   list,
+  getLogoUploadSignature,
   create,
   getById,
   update,

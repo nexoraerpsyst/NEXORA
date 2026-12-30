@@ -28,6 +28,31 @@ test("does not expose unexpected server error details", () => {
   });
 });
 
+test("exposes the actionable Cloudinary configuration error", () => {
+  const response = responseRecorder();
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    errorHandler(
+      Object.assign(
+        new Error("Company logo uploads are not configured on this backend."),
+        { code: "CLOUDINARY_NOT_CONFIGURED", statusCode: 503 },
+      ),
+      {},
+      response,
+      () => {},
+    );
+  } finally {
+    console.error = originalError;
+  }
+
+  assert.equal(response.statusCode, 503);
+  assert.equal(
+    response.body.message,
+    "Company logo uploads are not configured on this backend.",
+  );
+});
+
 test("logs redacted server diagnostics without request data or database details", () => {
   const response = responseRecorder();
   const output = [];

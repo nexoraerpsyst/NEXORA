@@ -45,6 +45,16 @@ const companyRefreshLimiter = rateLimit({
     message: "Too many refresh requests. Try again later.",
   },
 });
+const companyLogoUploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many company logo upload requests. Try again later.",
+  },
+});
 const companyCreationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -85,6 +95,12 @@ router.get(
   "/api/super-admin/companies",
   authenticateSuperAdmin,
   companyController.list,
+);
+router.post(
+  "/api/super-admin/company-logos/upload-signature",
+  authenticateSuperAdmin,
+  companyLogoUploadLimiter,
+  companyController.getLogoUploadSignature,
 );
 router.post(
   "/api/super-admin/companies",

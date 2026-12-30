@@ -38,9 +38,16 @@ function errorHandler(error, req, res, next) {
     });
   }
 
+  const message =
+    statusCode === 503 && error.code === "CLOUDINARY_NOT_CONFIGURED"
+      ? error.message
+      : statusCode >= 500
+        ? "Internal server error"
+        : error.message;
+
   return res.status(statusCode).json({
     success: false,
-    message: statusCode >= 500 ? "Internal server error" : error.message,
+    message,
   });
 }
 

@@ -33,6 +33,9 @@ const suppliedEnvironment = {
   NEON_API_KEY: "management-key",
   NEXORA_NEON_RECOVERY_PARENT_BRANCH_ID: "recovery-branch",
   NEXORA_DATABASE_VERIFICATION: "0",
+  CLOUDINARY_CLOUD_NAME: "example-cloud",
+  CLOUDINARY_API_KEY: "example-key",
+  CLOUDINARY_API_SECRET: "example-secret",
   UNRELATED_SECRET: "not-forwarded",
 };
 
@@ -58,6 +61,9 @@ test("development launcher explicitly uses verified production with an allowlist
   assert.equal(childEnv.DATABASE_URL, "production-secret");
   assert.equal(childEnv.NEXORA_EXPECTED_PRODUCTION_HOST, "production.example");
   assert.equal(childEnv.NEXORA_EXPECTED_PRODUCTION_DATABASE, "nexora_db");
+  assert.equal(childEnv.CLOUDINARY_CLOUD_NAME, "example-cloud");
+  assert.equal(childEnv.CLOUDINARY_API_KEY, "example-key");
+  assert.equal(childEnv.CLOUDINARY_API_SECRET, "example-secret");
   assertNoTestOrManagementSecrets(childEnv);
   assert.equal("UNRELATED_SECRET" in childEnv, false);
 });
@@ -68,6 +74,9 @@ test("production launchers merge only allowlisted environment-file values below 
     "NEXORA_EXPECTED_PRODUCTION_HOST=production.example",
     "NEXORA_EXPECTED_PRODUCTION_DATABASE=nexora_db",
     "NEXORA_EXPECTED_PRODUCTION_DATABASE_ROLE=runtime_role",
+    "CLOUDINARY_CLOUD_NAME=example-cloud",
+    "CLOUDINARY_API_KEY=example-key",
+    "CLOUDINARY_API_SECRET=example-secret",
     "PGPASSWORD=not-forwarded",
     "NEON_API_KEY=not-forwarded",
     "UNRELATED_SECRET=not-forwarded",
@@ -81,6 +90,9 @@ test("production launchers merge only allowlisted environment-file values below 
   assert.equal(childEnv.NEXORA_EXPECTED_PRODUCTION_HOST, "production.example");
   assert.equal(childEnv.NEXORA_EXPECTED_PRODUCTION_DATABASE, "nexora_db");
   assert.equal(childEnv.NEXORA_EXPECTED_PRODUCTION_DATABASE_ROLE, "runtime_role");
+  assert.equal(childEnv.CLOUDINARY_CLOUD_NAME, "example-cloud");
+  assert.equal(childEnv.CLOUDINARY_API_KEY, "example-key");
+  assert.equal(childEnv.CLOUDINARY_API_SECRET, "example-secret");
   assertNoTestOrManagementSecrets(childEnv);
   assert.equal("UNRELATED_SECRET" in childEnv, false);
 });

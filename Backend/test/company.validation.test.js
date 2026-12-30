@@ -36,6 +36,14 @@ const validCompany = {
 
 test("accepts valid company registration input", () => {
   assert.equal(validateCreateCompany(validCompany), null);
+  assert.equal(
+    validateCreateCompany({ ...validCompany, logoUrl: "https://res.cloudinary.com/demo/image/upload/logo.png" }),
+    null,
+  );
+  assert.match(
+    validateCreateCompany({ ...validCompany, logoUrl: "javascript:alert(1)" }),
+    /HTTP or HTTPS/,
+  );
 });
 
 test("validates company edit fields and keeps identifiers read-only", () => {

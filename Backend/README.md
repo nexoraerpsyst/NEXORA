@@ -100,6 +100,8 @@ recent activities dashboard.
 
 These company endpoints require an active Super Admin JWT:
 
+- `POST /api/super-admin/company-logos/upload-signature` — issue a signed
+  Cloudinary upload configuration for the company-registration logo.
 - `POST /api/super-admin/companies` — atomically create a company, its first
   Company System Administrator, and both audit entries.
 - `GET /api/super-admin/companies` — paginated company list; accepts `page`,
@@ -128,6 +130,13 @@ These company endpoints require an active Super Admin JWT:
 - `POST /api/super-admin/company-admins/:id/recreate-initial-password` — send
   `{ "companyId": "..." }`; verifies the admin/company relationship, rotates the
   password, revokes sessions, audits, then emails new initial credentials.
+
+Company logo upload in the registration form requires
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the
+backend runtime environment. The browser receives a signed upload configuration
+from the authenticated API and uploads directly to Cloudinary; the API secret
+is never sent to the browser. Restart the backend after changing these settings
+so its allowlisted runtime environment is refreshed.
 
 Company creation requires `companyName`, `email`, `phoneNumber`, `address`,
 `country`, `businessType`, and `subscriptionPlan`. Subscription dates and TIN
