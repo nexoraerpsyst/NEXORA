@@ -1,0 +1,67 @@
+-- REVIEW ONLY. This file intentionally contains no executable rollback DDL.
+--
+-- Rollback must be approved and run as a separate controlled deployment:
+--
+-- 1. Stop or route away all application traffic using nexora_app_runtime.
+-- 2. Preserve the role credentials and current object/ACL snapshots securely.
+-- 3. If audit protection was enabled, use the controlled migration credential
+--    to SET ROLE nexora_audit_owner and remove the six audit triggers plus the
+--    protection function only after audit INSERT/SELECT compatibility has
+--    been evaluated. Never disable protection ad hoc.
+-- 4. Revoke the explicit runtime table/sequence/function grants.
+-- 5. Restore ownership only with a reviewed transfer back to the prior
+--    controlled owner. Do not drop roles that still own or are referenced by
+--    objects.
+-- 6. Leave all audit rows, legacy users objects, and migration history intact.
+-- 7. Rotate/disable runtime and migrator credentials through the approved
+--    secret-management path; do not put credentials in SQL or logs.
+--
+-- Tenant-constraint rollback is separate and is not an automatic response to
+-- a failed preflight or validation:
+--
+-- 8. A newly added NOT VALID FK enforces new writes immediately. Removing it
+--    weakens tenant integrity. First stop affected writes, identify the
+--    application/schema incompatibility, and obtain explicit approval for
+--    any constraint removal.
+-- 9. A validated FK must not be dropped merely to make deployment rollback
+--    easier. Recheck application dependencies and all affected data before
+--    approving removal. Existing constraints, including the related-voucher
+--    FK and both opening-balance FKs, are preserved; validation of the latter
+--    two changes catalog validation state, not row data. Reverting that state
+--    would require dropping/recreating the existing constraints and is not a
+--    routine rollback.
+-- 10. A failed CREATE INDEX CONCURRENTLY can leave an invalid index. Inspect
+--     its exact table, name, definition, and ownership before an approved
+--     cleanup. Drop only a confirmed standalone invalid index concurrently.
+--     Do not drop an index that backs a UNIQUE constraint; remove the
+--     constraint only through a separately approved integrity review.
+-- 11. The two new unique constraints own their attached indexes after
+--     attachment. Removing either constraint also removes its index and may
+--     invalidate dependent FKs; dependency order and business impact must be
+--     reviewed first.
+--
+-- Phase C recovery notes:
+--
+-- 12. Ownership/ACL rollback must be driven by the exact pre-change staging
+--     snapshot. Restore only reviewed owners and grants; preserve Neon-managed
+--     database/schema and extension ownership. Do not broaden grants to make
+--     the application recover.
+-- 13. For concurrent-index failures, inspect indisvalid, indisready, indislive,
+--     exact table/key definition, and dependencies. A failed UNIQUE build may
+--     leave an invalid index that still affects uniqueness. Remove only a
+--     confirmed standalone invalid index with an approved concurrent drop.
+--     Drop new FKs before new parent unique constraints; never drop reused
+--     voucher/trade-element keys or pre-existing FKs as routine rollback.
+-- 14. Application rollback does not automatically reactivate companies.
+--     Reactivate only the specifically affected company through a separately
+--     authorized, audited transition. Previously revoked sessions/reset
+--     tokens remain revoked.
+-- 15. TLS rollback must remain fail-closed. Never restore
+--     rejectUnauthorized=false; correct the CA/hostname configuration or
+--     route traffic to a release that already verifies both.
+-- 16. Reference-authorization rollback must not broaden reads/writes to other
+--     companies' private rows or permit company admins to mutate global
+--     references. Preserve historical voucher and audit records.
+--
+-- Never drop historical migration records or legacy users objects. Preserve
+-- all data and audit history throughout rollback.

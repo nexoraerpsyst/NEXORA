@@ -1,0 +1,37 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/scripts/runProductionServer.js",
+    "dev": "node src/scripts/runDevelopmentServer.js",
+    "check:db": "node src/scripts/runLocalDatabaseCommand.js production check",
+    "migrate": "node src/scripts/migrate.js",
+    "migrate:test": "node src/scripts/migrateTestDatabase.js",
+    "seed:default-company-roles": "node src/scripts/disableDatabaseWrite.js",
+    "seed:default-company-role-permissions": "node src/scripts/disableDatabaseWrite.js",
+    "test:integration": "node src/scripts/runVoucherIntegrationTests.js",
+    "seed:super-admin": "node src/scripts/disableDatabaseWrite.js",
+    "reset:super-admin-password": "node src/scripts/disableDatabaseWrite.js",
+    "test": "node src/scripts/runSourceTests.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^11.1.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
